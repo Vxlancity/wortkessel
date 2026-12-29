@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B110E">
+  <meta name="description" content="WORTKESSEL – das schnelle Partyspiel mit 20 Buchstaben, 10 Sekunden pro Zug und vielen Kategorien. Kostenlos im Browser spielen.">
+  <title>WORTKESSEL – Das 10-Sekunden-Partyspiel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D6FF3F'/%3E%3Cpath d='M11 19l7 27 9-19 9 19 7-27' fill='none' stroke='%230B110E' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Eigene, schlichte Linien-Icons -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 3.8V5.7L7.5 9.5H4z"/><path d="M15.5 9a4.4 4.4 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 3.8V5.7L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2l10.5 6.8L8 18.8V5.2z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 4.2 2.2c-.9.7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.2V12l3.3 2.1"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2.2"/><path d="M9 6v12" stroke-dasharray="1.8 2.6"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4.5h10v5.2a5 5 0 0 1-10 0V4.5z"/><path d="M7 6.5H4v1.2A3.3 3.3 0 0 0 7.3 11M17 6.5h3v1.2A3.3 3.3 0 0 1 16.7 11"/><path d="M12 14.8v4.4M8 19.5h8"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19 8.5A8 8 0 0 0 5.3 7.3L4 9M5 15.5a8 8 0 0 0 13.7 1.2L20 15"/><path d="M4 4.8V9h4.2M20 19.2V15h-4.2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.3" r="3.2"/><path d="M3.5 19.2c.4-3.3 2.5-5.4 5.5-5.4s5.1 2.1 5.5 5.4"/><path d="M15.5 5.5a3 3 0 0 1 0 5.8M16.5 14.2c2.2.4 3.6 2.2 4 4.8"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4"/><path d="M6 5h11.5l-2.2 3.5 2.2 3.5H6"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.8" y="6" width="18.4" height="12" rx="2.3"/><path d="M6.5 10h.01M10.2 10h.01M13.9 10h.01M17.6 10h.01M7 14h10"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.8l1.9 6.1 6.3 1.9-6.3 1.9-1.9 6.1-1.9-6.1L3.8 10.8l6.3-1.9L12 2.8z"/><path d="M19 16.5l.7 2.2 2.1.7-2.1.7-.7 2.2-.7-2.2-2.1-.7 2.1-.7.7-2.2z" transform="translate(0 -2.2) scale(.85)"/></symbol>
+  </svg>
+
+  <div id="app" data-screen="start">
+    <header class="topbar">
+      <div class="brand" aria-label="WORTKESSEL">
+        <span class="brand__mark" aria-hidden="true">W</span>
+        <span class="brand__word">WORT<span>KESSEL</span></span>
+      </div>
+      <div class="topbar__actions">
+        <button id="pauseBtn" class="icon-btn game-only" type="button" aria-label="Pause (Leertaste)" title="Pause (Leertaste)">
+          <svg class="icon"><use id="pauseIconUse" href="#i-pause"></use></svg>
+        </button>
+        <button id="rulesBtn" class="btn btn--ghost topbar__rules" type="button" aria-label="So geht's" title="So geht's">
+          <svg class="icon"><use href="#i-help"></use></svg>
+          <span class="rules-label">So geht's</span>
+        </button>
+        <button id="soundBtn" class="icon-btn" type="button" aria-label="Ton stummschalten" aria-pressed="false" title="Ton an/aus">
+          <svg class="icon"><use id="soundIconUse" href="#i-sound-on"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Startbildschirm -->
+    <main id="screen-start" class="screen screen--start">
+      <div class="start-grid">
+        <section class="hero" aria-labelledby="heroTitle">
+          <p class="eyebrow-pill"><span class="eyebrow-dot"></span>Partyspiel · 2–8 Spieler · ab 8 Jahren</p>
+          <h1 id="heroTitle" class="hero__title">
+            <span class="hero__line hero__line--one">Wort</span>
+            <span class="hero__line hero__line--two">Kessel<span class="hero__bang" aria-hidden="true">!</span></span>
+          </h1>
+          <p class="hero__text">Ein Wort. Zehn Sekunden. Und bloß nicht den Kessel überkochen lassen.</p>
+
+          <div class="hero__demo" aria-hidden="true">
+            <div class="demo-wheel">
+              <span class="demo-letter demo-letter--used">W</span>
+              <span class="demo-letter demo-letter--used">O</span>
+              <span class="demo-letter">R</span>
+              <span class="demo-letter">T</span>
+              <span class="demo-letter demo-letter--hot">K</span>
+              <span class="demo-letter">E</span>
+              <span class="demo-letter">S</span>
+              <span class="demo-letter">L</span>
+              <div class="demo-hub">
+                <span class="demo-hub__num">10</span>
+                <span class="demo-hub__label">Sekunden</span>
+              </div>
+            </div>
+            <div class="hero__rules">
+              <div class="mini-step"><span>01</span><p>Kategorie ansehen und laut ein passendes Wort sagen.</p></div>
+              <div class="mini-step"><span>02</span><p>Anfangsbuchstaben drücken. Die Uhr startet neu.</p></div>
+              <div class="mini-step"><span>03</span><p>Wer als Letzter übrig bleibt, holt die Kategoriekarte.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="setup-card" aria-labelledby="setupTitle">
+          <div class="setup-card__tape" aria-hidden="true">Bereit machen!</div>
+          <div class="setup-card__head">
+            <div>
+              <p class="kicker kicker--ink">Eure Runde</p>
+              <h2 id="setupTitle">Wer kocht mit?</h2>
+            </div>
+            <span id="playerCount" class="count-badge" aria-live="polite">2/8</span>
+          </div>
+
+          <form id="setupForm" novalidate>
+            <div id="setupPlayers" class="setup-players"></div>
+
+            <button id="addPlayerBtn" class="add-player-btn" type="button">
+              <svg class="icon"><use href="#i-plus"></use></svg>
+              <span>Spieler hinzufügen</span>
+            </button>
+
+            <fieldset class="rounds-field">
+              <legend>Anzahl Runden</legend>
+              <div id="roundsOptions" class="segmented" role="radiogroup" aria-label="Anzahl Runden"></div>
+              <p class="field-hint">Pro Runde gibt es eine Kategoriekarte = 1 Punkt.</p>
+            </fieldset>
+
+            <p id="setupError" class="form-error" role="alert" hidden></p>
+
+            <button id="startBtn" class="btn btn--primary btn--xl" type="submit">
+              <span>Spiel starten</span>
+              <svg class="icon"><use href="#i-arrow"></use></svg>
+            </button>
+            <p class="setup-foot">Kein Download, kein Konto. Ein Gerät wandert von Hand zu Hand.</p>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- Spielbildschirm -->
+    <main id="screen-game" class="screen screen--game" hidden>
+      <div class="game-grid">
+        <section class="play-area" aria-label="Kategorie und Buchstabenrad">
+          <article id="categoryCard" class="category-card">
+            <div class="category-card__meta">
+              <span id="categoryStamp" class="stamp">Kategorie 1/5</span>
+              <span id="categoryStart" class="category-card__start">Start: Spieler 1</span>
+            </div>
+            <h2 id="categoryName" class="category-name">Tiere</h2>
+          </article>
+
+          <div class="wheel-stage">
+            <div id="wheel" class="wheel" role="group" aria-label="Buchstabenrad mit 20 Buchstaben">
+              <div id="wheelRing" class="wheel__ring"></div>
+              <button id="hub" class="hub" type="button" aria-label="Pause" title="Pause (Leertaste)">
+                <svg class="timer-ring" viewBox="0 0 200 200" aria-hidden="true">
+                  <circle class="timer-ring__track" cx="100" cy="100" r="91"></circle>
+                  <circle id="timerRingValue" class="timer-ring__value" cx="100" cy="100" r="91"></circle>
+                </svg>
+                <span class="hub__content">
+                  <span class="hub__eyebrow"><span class="hub__dot" aria-hidden="true"></span><span id="hubLabel">Jetzt dran</span></span>
+                  <span id="hubPlayer" class="hub__player">Spieler 1</span>
+                  <span class="hub__time" aria-live="off"><span id="timerNumber">10</span><span class="hub__unit">Sek.</span></span>
+                  <span class="hub__hint">Tippen = Pause</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side-panel" aria-label="Spieler und Kategoriekarten">
+          <div class="side-panel__head">
+            <div>
+              <p class="kicker">Punktekonto</p>
+              <h2>Spieler</h2>
+            </div>
+            <span class="legend-card"><svg class="icon"><use href="#i-card"></use></svg> Karte = 1 Punkt</span>
+          </div>
+          <ol id="gamePlayers" class="player-list"></ol>
+          <div class="shortcut-strip">
+            <svg class="icon"><use href="#i-keyboard"></use></svg>
+            <span><kbd>A</kbd>–<kbd>U</kbd> Buchstabe · <kbd>Leertaste</kbd> Pause · <kbd>Enter</kbd> weiter</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span class="site-footer__note">20 Buchstaben. 10 Sekunden. 1 Kessel.</span>
+      <a href="https://github.com/Vxlancity" target="_blank" rel="noopener noreferrer">Made By Vxlancity</a>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="assertive" hidden></div>
+
+  <div id="overlay" class="overlay" hidden>
+    <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button id="modalClose" class="modal__close" type="button" aria-label="Schließen">
+        <svg class="icon"><use href="#i-x"></use></svg>
+      </button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="categories.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
