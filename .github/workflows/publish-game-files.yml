@@ -16,8 +16,8 @@ jobs:
       - name: Restore styles.css and game.js
         run: |
           set -euo pipefail
-          base64 -d .upload/styles.css.gz.b64 | gunzip > styles.css
-          cat .upload/game.js.gz.b64.1 .upload/game.js.gz.b64.2 | base64 -d | gunzip > game.js
+          cat .upload/s1 .upload/s2 .upload/s3 | base64 -d | gunzip > styles.css
+          cat .upload/g1 .upload/g2 .upload/g3 .upload/g4 | base64 -d | gunzip > game.js
           echo "baf6964fac630e4fd2d97ec8d2ac9a00ea5c0be4459c940a8e07a282481b6422  styles.css" | sha256sum -c -
           echo "6600dfbfd3fdf87dab964f7fc9f37a7a0458bb62f965b9fe9e71f0b78f1ce333  game.js" | sha256sum -c -
 
